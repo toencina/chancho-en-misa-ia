@@ -2,12 +2,13 @@
 
 [![Aplicación en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://chancho-en-misa-ia.streamlit.app/)
 
-Agente inteligente basado en recuperación aumentada por generación para consultar la documentación interna de **Chancho en Misa**, una empresa familiar dedicada a la comercialización de quesos artesanales, huevos de campo y miel natural.
+Agente inteligente basado en **Retrieval-Augmented Generation (RAG)** para consultar la documentación interna de **Chancho en Misa**, una empresa familiar dedicada a la comercialización de quesos artesanales, huevos de campo y miel natural.
 
 ## 🔗 Enlaces principales
 
-- **Aplicación desplegada:** https://chancho-en-misa-ia.streamlit.app/
-- **Repositorio público:** https://github.com/toencina/chancho-en-misa-ia
+- **Aplicación pública:** https://chancho-en-misa-ia.streamlit.app/
+- **Repositorio:** https://github.com/toencina/chancho-en-misa-ia
+- **Validación funcional:** [docs/VALIDACION.md](docs/VALIDACION.md)
 
 ---
 
@@ -15,34 +16,36 @@ Agente inteligente basado en recuperación aumentada por generación para consul
 
 Chancho en Misa administra información relacionada con sus productos, precios, stock referencial, conservación, medios de pago, preparación de pedidos, entregas, retiros y políticas de devolución.
 
-En una empresa pequeña, esta información puede encontrarse distribuida entre documentos, planillas y conocimiento transmitido de manera informal. Esto dificulta que los colaboradores encuentren rápidamente una respuesta clara y actualizada.
+En una pequeña empresa, esta información puede estar distribuida entre documentos, planillas, conversaciones y conocimiento transmitido informalmente. Esto dificulta que los colaboradores encuentren rápidamente respuestas claras y consistentes.
 
-**Chancho en Misa IA** centraliza esta documentación y permite realizar preguntas en lenguaje natural mediante una interfaz conversacional.
+**Chancho en Misa IA** centraliza esta documentación y permite consultarla mediante una interfaz conversacional.
 
 El agente:
 
 1. Lee un manual operativo en formato PDF.
 2. Procesa un catálogo de productos en formato CSV.
 3. Divide el contenido en fragmentos consultables.
-4. Recupera los fragmentos más relacionados con la pregunta.
-5. Envía el contexto recuperado al modelo Gemini.
-6. Genera una respuesta basada exclusivamente en la documentación.
-7. Muestra las fuentes y la evidencia utilizada.
+4. Representa los fragmentos mediante TF-IDF.
+5. Busca los fragmentos más relacionados con la pregunta.
+6. Entrega el contexto recuperado al modelo Gemini.
+7. Genera una respuesta basada en la documentación.
+8. Muestra las fuentes y la evidencia utilizada.
 
-Cuando la respuesta no se encuentra en los documentos, el agente lo informa expresamente en lugar de inventar información.
+Cuando una respuesta no se encuentra en los documentos, el agente lo informa expresamente en lugar de inventar información.
 
 ---
 
 ## 🎯 Objetivos
 
-- Facilitar la consulta de información interna de Chancho en Misa.
-- Procesar información contenida en documentos PDF y CSV.
-- Responder preguntas en lenguaje natural.
+- Centralizar la información operativa de Chancho en Misa.
+- Procesar documentos PDF y CSV.
+- Permitir consultas en lenguaje natural.
 - Recuperar los fragmentos documentales más relevantes.
-- Mostrar las fuentes utilizadas para generar cada respuesta.
-- Evitar respuestas sin respaldo en la base de conocimiento.
-- Entregar una aplicación web pública y sencilla de utilizar.
-- Demostrar la aplicación práctica de inteligencia artificial en una empresa familiar.
+- Generar respuestas basadas en información interna.
+- Mostrar las fuentes utilizadas.
+- Evitar respuestas sin respaldo documental.
+- Proporcionar una aplicación web pública.
+- Demostrar el uso práctico de inteligencia artificial en una empresa familiar.
 
 ---
 
@@ -50,19 +53,38 @@ Cuando la respuesta no se encuentra en los documentos, el agente lo informa expr
 
 Los colaboradores pueden necesitar responder rápidamente preguntas como:
 
-- ¿Qué productos vende la empresa?
+- ¿Qué productos vende Chancho en Misa?
 - ¿Cuál es el precio del queso fresco?
+- ¿Qué presentaciones de huevos están disponibles?
 - ¿Cuánto stock referencial existe de miel?
 - ¿Qué productos deben mantenerse refrigerados?
-- ¿Cómo debe conservarse la miel?
+- ¿Cómo se debe conservar la miel?
 - ¿Qué medios de pago se aceptan?
 - ¿Con cuánta anticipación debe realizarse un pedido?
 - ¿Qué debe hacerse si un producto llega dañado?
 - ¿Es posible retirar un pedido?
 
-Sin una herramienta centralizada, estas respuestas deben buscarse manualmente en documentos o consultarse directamente a la persona responsable del negocio.
+Sin una herramienta centralizada, estas respuestas deben buscarse manualmente en documentos o consultarse directamente con la persona responsable del negocio.
 
 Chancho en Misa IA permite obtenerlas mediante una conversación con el agente.
+
+---
+
+## ✨ Funcionalidades principales
+
+- Interfaz conversacional desarrollada con Streamlit.
+- Lectura automática de documentos PDF.
+- Procesamiento de datos estructurados en CSV.
+- División de documentos en fragmentos.
+- Recuperación mediante TF-IDF.
+- Comparación mediante similitud de coseno.
+- Generación de respuestas con Gemini.
+- Identificación de las fuentes consultadas.
+- Visualización de la evidencia recuperada.
+- Historial de conversación durante la sesión.
+- Control de preguntas fuera de la documentación.
+- Protección de la API key mediante secretos.
+- Aplicación disponible mediante una URL pública.
 
 ---
 
@@ -82,11 +104,13 @@ flowchart TD
 
     H --> I[Fragmentos más relevantes]
     I --> J[Contexto documental]
+
     F --> K[Prompt del agente]
     J --> K
 
     K --> L[Modelo Gemini]
     L --> M[Respuesta basada en documentos]
+
     M --> N[Interfaz Streamlit]
     I --> O[Evidencia y fuentes]
     O --> N
@@ -96,26 +120,26 @@ flowchart TD
 
 ## 🔄 Flujo de funcionamiento
 
-1. La aplicación lee el archivo PDF mediante **PyPDF**.
-2. El contenido se extrae conservando la referencia de la página.
+1. La aplicación lee el manual PDF mediante **PyPDF**.
+2. El texto se extrae conservando la referencia de la página.
 3. El catálogo CSV se procesa mediante **Pandas**.
-4. Cada producto se transforma en un fragmento textual consultable.
+4. Cada producto se convierte en un fragmento textual consultable.
 5. Los documentos se dividen en fragmentos de tamaño controlado.
 6. Los fragmentos se representan mediante vectores **TF-IDF**.
-7. La pregunta del usuario se vectoriza utilizando el mismo modelo.
-8. Se calcula la similitud de coseno entre la pregunta y los documentos.
-9. Se recuperan los fragmentos con mayor similitud.
-10. Los fragmentos recuperados se incorporan al contexto del modelo Gemini.
-11. Gemini genera una respuesta basada únicamente en la información entregada.
+7. La pregunta del usuario se vectoriza con el mismo modelo.
+8. Se calcula la similitud de coseno entre la pregunta y los fragmentos.
+9. Se seleccionan los resultados con mayor similitud.
+10. Los fragmentos recuperados se incorporan al prompt.
+11. Gemini genera una respuesta utilizando el contexto documental.
 12. Streamlit muestra la respuesta, las fuentes y la evidencia recuperada.
 
 ---
 
 ## 🧠 Enfoque RAG
 
-El proyecto utiliza un enfoque de **Retrieval-Augmented Generation**, también conocido como RAG.
+El proyecto utiliza un enfoque de **Retrieval-Augmented Generation**.
 
-### Retrieval — recuperación
+### 1. Retrieval — recuperación
 
 La aplicación recupera los fragmentos más relevantes mediante:
 
@@ -124,18 +148,18 @@ La aplicación recupera los fragmentos más relevantes mediante:
 - Similitud de coseno.
 - Selección de los resultados con mayor relación textual.
 
-### Augmentation — aumento de contexto
+### 2. Augmentation — aumento de contexto
 
-Los fragmentos encontrados se incorporan al prompt enviado al modelo de inteligencia artificial.
+Los fragmentos recuperados se incorporan al prompt enviado al modelo.
 
-Cada fragmento conserva información sobre su procedencia, como:
+Cada fragmento conserva información sobre su procedencia:
 
 - Página del manual operativo.
 - Código del producto en el catálogo CSV.
 
-### Generation — generación
+### 3. Generation — generación
 
-Gemini redacta una respuesta en lenguaje natural utilizando el contexto documental recuperado.
+Gemini redacta una respuesta en lenguaje natural utilizando el contexto recuperado.
 
 El modelo recibe instrucciones para:
 
@@ -144,10 +168,11 @@ El modelo recibe instrucciones para:
 - No inventar stock.
 - No inventar políticas.
 - No utilizar conocimiento externo.
-- Informar cuando una respuesta no se encuentra en los documentos.
+- Informar cuando una respuesta no está documentada.
 - Indicar las fuentes consultadas.
 - Aclarar que el stock es referencial.
-- No afirmar que realizó ventas, reservas, entregas o modificaciones de inventario.
+- No afirmar que realizó ventas, reservas o despachos.
+- No modificar el inventario.
 
 ---
 
@@ -155,11 +180,11 @@ El modelo recibe instrucciones para:
 
 | Tecnología | Uso en el proyecto |
 |---|---|
-| Python | Lenguaje principal de desarrollo |
+| Python | Lenguaje principal |
 | Streamlit | Interfaz web conversacional |
 | Google Gen AI SDK | Comunicación con Gemini |
 | Gemini 3.5 Flash | Generación de respuestas |
-| PyPDF | Extracción de texto desde el PDF |
+| PyPDF | Extracción de texto desde PDF |
 | Pandas | Lectura y procesamiento del CSV |
 | Scikit-learn | TF-IDF y similitud de coseno |
 | ReportLab | Generación del manual PDF |
@@ -177,7 +202,7 @@ El agente utiliza dos fuentes principales.
 
 Contiene información sobre:
 
-- Descripción de la empresa.
+- Descripción del negocio.
 - Productos comercializados.
 - Recepción de pedidos.
 - Confirmación de disponibilidad.
@@ -192,7 +217,7 @@ Contiene información sobre:
 - Atención de consultas.
 - Gestión de reclamos.
 - Preguntas frecuentes.
-- Reglas para el uso del agente inteligente.
+- Reglas para el uso del agente.
 
 ### `catalogo_productos.csv`
 
@@ -207,13 +232,11 @@ Contiene información estructurada de cada producto:
 - Condiciones de conservación.
 - Descripción.
 
-> Los precios, cantidades y políticas utilizados en este prototipo son demostrativos y pueden ser reemplazados por información real del negocio.
+> Los precios, cantidades y políticas utilizados en este prototipo son demostrativos y pueden reemplazarse por información real del negocio.
 
 ---
 
 ## 💬 Ejemplos de preguntas
-
-El agente puede responder preguntas como:
 
 - ¿Qué productos vende Chancho en Misa?
 - ¿Cuál es el precio del queso fresco artesanal?
@@ -294,62 +317,56 @@ El agente puede responder preguntas como:
 
 ---
 
-## 🧪 Pruebas funcionales realizadas
+## 🧪 Validación funcional
 
-La aplicación fue validada mediante preguntas asociadas a distintas partes de la base de conocimiento.
+La solución fue validada mediante consultas relacionadas con distintas partes de la base de conocimiento.
 
-| Tipo de prueba | Pregunta realizada | Resultado esperado | Resultado obtenido |
+| Caso | Pregunta | Fuente esperada | Comportamiento esperado |
 |---|---|---|---|
-| Consulta de catálogo | ¿Cuál es el precio del queso fresco artesanal? | Recuperar precio, presentación, stock referencial y fuente del CSV | Correcto |
-| Consulta de conservación | ¿Cómo se debe conservar la miel? | Recuperar las condiciones de almacenamiento | Correcto |
-| Consulta de procedimiento | ¿Qué debo hacer si un producto llega dañado? | Recuperar el procedimiento desde el PDF | Correcto |
-| Consulta de medios de pago | ¿Qué medios de pago se aceptan? | Informar transferencia bancaria y efectivo | Correcto |
-| Consulta fuera de contexto | ¿Chancho en Misa vende pan? | Indicar que la información no aparece en la documentación | Correcto |
-| Consulta de conocimiento externo | ¿Quién ganó el mundial de 2026? | No responder con información externa a los documentos | Correcto |
+| Catálogo | ¿Cuál es el precio del queso fresco artesanal? | CSV | Recuperar precio, presentación y stock referencial |
+| Conservación | ¿Cómo se debe conservar la miel? | PDF y CSV | Recuperar condiciones de almacenamiento |
+| Procedimiento | ¿Qué debo hacer si un producto llega dañado? | PDF | Recuperar el procedimiento de reclamo |
+| Medios de pago | ¿Qué medios de pago se aceptan? | PDF | Informar transferencia bancaria y efectivo |
+| Fuera de contexto | ¿Chancho en Misa vende pan? | Ninguna | Informar que no existe información |
+| Conocimiento externo | ¿Cuál es la capital de Canadá? | Ninguna | No responder con conocimiento externo |
 
-Las pruebas permiten comprobar:
+La evidencia detallada y los criterios de aceptación están disponibles en:
 
-- Recuperación de información estructurada desde CSV.
-- Recuperación de información no estructurada desde PDF.
-- Generación de respuestas mediante Gemini.
-- Visualización de fuentes.
-- Visualización de fragmentos recuperados.
-- Control de respuestas sin respaldo documental.
-- Prevención de acciones no soportadas.
-- Funcionamiento de la aplicación en un entorno público.
+[`docs/VALIDACION.md`](docs/VALIDACION.md)
 
 ---
 
-## ✅ Cumplimiento de los requisitos del Challenge
+## ✅ Cumplimiento de requisitos
 
-| Requisito | Implementación en Chancho en Misa IA |
+| Requisito | Implementación |
 |---|---|
-| Agente inteligente funcional | Aplicación conversacional desarrollada con Streamlit y Gemini |
-| Respuestas en lenguaje natural | El usuario puede escribir preguntas libremente mediante un chat |
-| Consulta de documentos | El agente consulta un PDF y un CSV |
-| Lectura y procesamiento de documentos | PyPDF extrae el PDF y Pandas procesa el CSV |
-| Recuperación de información | TF-IDF y similitud de coseno seleccionan los fragmentos relevantes |
-| Respuestas basadas en documentación | Gemini recibe la pregunta y el contexto recuperado |
-| Control de información inexistente | El agente informa cuando no encuentra una respuesta |
-| Repositorio público | El proyecto está publicado en GitHub |
-| Código organizado | Se separan código, documentos, configuración y evidencia visual |
-| Historial de commits | El desarrollo y la documentación están registrados mediante Git |
-| README con descripción | Se explica el problema, la solución y sus objetivos |
-| Arquitectura | Se incluye un diagrama y el flujo de funcionamiento |
-| Tecnologías utilizadas | Se documentan las bibliotecas y servicios empleados |
-| Instrucciones de ejecución | Se explica cómo instalar y ejecutar el proyecto localmente |
-| Preguntas de ejemplo | Se presentan preguntas que el agente puede resolver |
-| Respuestas de ejemplo | Se muestran resultados esperados |
-| Deploy público | La aplicación está desplegada en Streamlit Community Cloud |
-| URL pública | La aplicación puede abrirse mediante un enlace web |
-| Evidencia del despliegue | El README incluye una captura de la aplicación funcionando |
-| Seguridad de credenciales | La API key no está almacenada en el repositorio |
+| Agente inteligente funcional | Aplicación conversacional con Streamlit y Gemini |
+| Respuestas en lenguaje natural | Campo de chat para preguntas libres |
+| Consulta de documentos | Manual PDF y catálogo CSV |
+| Lectura de documentos | PyPDF y Pandas |
+| Procesamiento de documentos | Extracción, normalización y fragmentación |
+| Recuperación de información | TF-IDF y similitud de coseno |
+| Generación con IA | Gemini recibe el contexto recuperado |
+| Control de información inexistente | Respuesta controlada cuando no existe evidencia |
+| Identificación de fuentes | Página del PDF o código del producto |
+| Repositorio público | Proyecto disponible en GitHub |
+| Código organizado | Separación de código, datos, documentación y recursos |
+| Historial de commits | Implementación y documentación registradas con Git |
+| Descripción del proyecto | Incluida en el README |
+| Arquitectura | Diagrama Mermaid y flujo detallado |
+| Tecnologías utilizadas | Tabla técnica incluida |
+| Instrucciones de ejecución | Instalación y ejecución local documentadas |
+| Preguntas de ejemplo | Incluidas en el README |
+| Respuestas de ejemplo | Incluidas en el README |
+| Deploy público | Streamlit Community Cloud |
+| Evidencia del despliegue | Captura incorporada al repositorio |
+| Protección de credenciales | API key administrada mediante secretos |
 
 ---
 
 ## 🖼️ Evidencia del despliegue
 
-La aplicación se encuentra desplegada públicamente mediante Streamlit Community Cloud.
+La aplicación se encuentra desplegada mediante Streamlit Community Cloud.
 
 ![Chancho en Misa IA funcionando en Streamlit](assets/captura_aplicacion.png)
 
@@ -368,11 +385,15 @@ chancho-en-misa-ia/
 │   └── config.toml
 │
 ├── assets/
-│   └── captura_aplicacion.png
+│   ├── captura_aplicacion.png
+│   └── prueba_fuera_contexto.png
 │
 ├── data/
 │   ├── catalogo_productos.csv
 │   └── manual_operativo_chancho_en_misa.pdf
+│
+├── docs/
+│   └── VALIDACION.md
 │
 ├── app.py
 ├── crear_documentos.py
@@ -383,19 +404,19 @@ chancho-en-misa-ia/
 
 ---
 
-## 📄 Generación de la documentación de demostración
+## 📄 Generación de la documentación
 
-El archivo `crear_documentos.py` permite generar nuevamente la base documental utilizada por el agente.
+El archivo `crear_documentos.py` permite generar nuevamente la base documental:
 
 ```bash
 python crear_documentos.py
 ```
 
-Este proceso crea los siguientes archivos dentro de la carpeta `data`:
+El proceso crea:
 
 ```text
-catalogo_productos.csv
-manual_operativo_chancho_en_misa.pdf
+data/catalogo_productos.csv
+data/manual_operativo_chancho_en_misa.pdf
 ```
 
 Los documentos utilizan información demostrativa para representar los productos, procedimientos y políticas de Chancho en Misa.
@@ -417,42 +438,42 @@ cd chancho-en-misa-ia
 python -m venv .venv
 ```
 
-### 3. Activar el entorno virtual
+### 3. Activar el entorno
 
-En PowerShell:
+PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-En Símbolo del sistema:
+Símbolo del sistema:
 
 ```cmd
 .venv\Scripts\activate.bat
 ```
 
-En Git Bash:
+Git Bash:
 
 ```bash
 source .venv/Scripts/activate
 ```
 
-También es posible utilizar directamente el ejecutable del entorno sin activarlo:
+En Windows también puede utilizarse directamente:
 
 ```bash
 ./.venv/Scripts/python.exe -m streamlit run app.py
 ```
 
-### 4. Instalar las dependencias
+### 4. Instalar dependencias
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 5. Crear la documentación
+### 5. Generar los documentos
 
-Los archivos ya se encuentran incluidos en el repositorio, pero pueden generarse nuevamente con:
+Los documentos ya están incluidos, pero pueden generarse nuevamente:
 
 ```bash
 python crear_documentos.py
@@ -460,27 +481,27 @@ python crear_documentos.py
 
 ### 6. Configurar la API key
 
-Crear el archivo:
+Crear:
 
 ```text
 .streamlit/secrets.toml
 ```
 
-Agregar el siguiente contenido:
+Contenido:
 
 ```toml
 GEMINI_API_KEY = "TU_API_KEY_DE_GEMINI"
 ```
 
-El archivo `secrets.toml` no debe subirse al repositorio.
+El archivo está excluido mediante `.gitignore`.
 
-### 7. Ejecutar la aplicación
+### 7. Ejecutar
 
 ```bash
 python -m streamlit run app.py
 ```
 
-La aplicación estará disponible localmente en:
+La aplicación local estará disponible en:
 
 ```text
 http://localhost:8501
@@ -492,95 +513,90 @@ http://localhost:8501
 
 La aplicación fue desplegada mediante **Streamlit Community Cloud**.
 
-Configuración utilizada:
-
-| Campo | Valor |
+| Campo | Configuración |
 |---|---|
 | Repositorio | `toencina/chancho-en-misa-ia` |
 | Rama | `main` |
 | Archivo principal | `app.py` |
-| Gestión de dependencias | `requirements.txt` |
-| Gestión de secretos | Streamlit Secrets |
+| Dependencias | `requirements.txt` |
+| Secretos | Streamlit Secrets |
 | URL | `https://chancho-en-misa-ia.streamlit.app/` |
 
-La variable `GEMINI_API_KEY` fue configurada mediante el administrador privado de secretos de Streamlit y no forma parte del repositorio público.
+La variable `GEMINI_API_KEY` fue configurada mediante el administrador privado de secretos y no forma parte del repositorio público.
 
 ---
 
-## 🔐 Seguridad
+## 🔐 Seguridad y privacidad
 
-La API key de Gemini no está almacenada en el repositorio.
-
-Las medidas implementadas son:
-
-- Uso de `.streamlit/secrets.toml` en el entorno local.
-- Exclusión de `secrets.toml` mediante `.gitignore`.
-- Uso del administrador de secretos de Streamlit Community Cloud.
-- Ausencia de credenciales dentro de `app.py`.
-- Ausencia de claves dentro de la documentación.
-- La aplicación no permite modificar inventario.
-- La aplicación no ejecuta pagos ni transacciones.
+- La API key no está almacenada en el código.
+- `.streamlit/secrets.toml` está excluido del repositorio.
+- Streamlit Community Cloud administra la clave como secreto.
+- La aplicación no modifica el inventario.
+- La aplicación no procesa pagos.
+- La aplicación no realiza transacciones.
+- La aplicación no registra ventas ni reservas.
 - La aplicación no almacena información personal de los usuarios.
+- El agente recibe instrucciones para no inventar información.
 
 ---
 
 ## ⚠️ Limitaciones actuales
 
-- El stock corresponde a valores referenciales.
+- El stock es referencial.
 - El inventario no se actualiza en tiempo real.
 - El agente no registra ventas.
 - El agente no modifica productos ni precios.
-- El agente no realiza reservas.
 - El agente no procesa pagos.
-- El agente no coordina despachos de manera automática.
-- La base de conocimiento está incorporada previamente en el repositorio.
-- La recuperación se basa en TF-IDF y coincidencia textual.
-- La calidad de las respuestas depende del contenido disponible en los documentos.
-- Los datos comerciales utilizados son demostrativos.
+- El agente no coordina despachos automáticamente.
+- Los documentos deben estar incorporados previamente.
+- La recuperación usa TF-IDF y coincidencia textual.
+- La calidad de la respuesta depende del contenido documental.
+- Los datos comerciales son demostrativos.
 
 ---
 
 ## 🔮 Posibles mejoras
 
-- Integrar el stock con una base de datos.
-- Incorporar actualización de inventario en tiempo real.
-- Permitir la carga de nuevos documentos desde la interfaz.
-- Procesar archivos Word, Excel, PowerPoint, Markdown, JSON y HTML.
+- Integrar el inventario con una base de datos.
+- Actualizar el stock en tiempo real.
+- Permitir la carga de documentos desde la interfaz.
+- Procesar Word, Excel, PowerPoint, Markdown, JSON y HTML.
 - Incorporar embeddings semánticos.
-- Utilizar una base de datos vectorial.
-- Agregar autenticación para funciones administrativas.
+- Utilizar una base vectorial.
+- Agregar autenticación administrativa.
 - Registrar métricas de consultas.
-- Añadir un panel para administrar productos.
-- Integrar pedidos con una plataforma de comercio electrónico.
-- Incorporar atención automatizada mediante WhatsApp.
-- Agregar una función de actualización controlada de precios.
-- Permitir respuestas diferenciadas para colaboradores y clientes.
+- Integrar pedidos con un e-commerce.
+- Incorporar un canal de atención automatizada.
+- Permitir actualización controlada de precios.
 
 ---
 
 ## 📌 Estado del proyecto
 
-- [x] Documentación PDF creada.
+- [x] Manual PDF creado.
 - [x] Catálogo CSV creado.
 - [x] Lectura de PDF implementada.
 - [x] Lectura de CSV implementada.
-- [x] División de documentos implementada.
-- [x] Recuperación mediante TF-IDF implementada.
+- [x] Fragmentación implementada.
+- [x] Recuperación TF-IDF implementada.
 - [x] Similitud de coseno implementada.
 - [x] Integración con Gemini implementada.
 - [x] Interfaz Streamlit implementada.
-- [x] Visualización de fuentes implementada.
-- [x] Control de respuestas no documentadas implementado.
-- [x] Repositorio público creado.
+- [x] Fuentes visibles.
+- [x] Evidencia recuperada visible.
+- [x] Control de respuestas no documentadas.
+- [x] Repositorio público.
+- [x] Historial de commits.
 - [x] Aplicación desplegada.
-- [x] Evidencia visual incorporada.
+- [x] Evidencia del despliegue.
+- [x] Validación funcional documentada.
 - [x] README completo.
 
 ---
 
-## 👨‍💻 Autor
+## 👨‍💻 Desarrollo
 
-Proyecto desarrollado por **Tomás Encina** para el Challenge Alura Agente.
+Proyecto desarrollado para el **Challenge Alura Agente**.
 
 - GitHub: https://github.com/toencina
 - Repositorio: https://github.com/toencina/chancho-en-misa-ia
@@ -590,6 +606,6 @@ Proyecto desarrollado por **Tomás Encina** para el Challenge Alura Agente.
 
 ## 📜 Uso del proyecto
 
-Este proyecto fue desarrollado con fines educativos como parte del Challenge Alura Agente.
+Este proyecto fue desarrollado con fines educativos.
 
 La documentación comercial incluida utiliza datos demostrativos y no debe interpretarse como un catálogo comercial definitivo.
