@@ -91,25 +91,42 @@ def dividir_texto(
 
 
 def cargar_pdf(ruta: Path) -> list[dict[str, str]]:
-    """Extrae el texto del PDF, conservando el número de página."""
+    """
+    Extrae el texto completo del PDF antes de dividirlo.
+
+    Al unir las páginas evitamos perder contexto cuando el título
+    de una sección queda al final de una página y su contenido
+    comienza en la página siguiente.
+    """
 
     if not ruta.exists():
         raise FileNotFoundError(f"No se encontró el archivo PDF: {ruta}")
 
     lector = PdfReader(str(ruta))
-    fragmentos: list[dict[str, str]] = []
+    paginas: list[str] = []
 
     for numero_pagina, pagina in enumerate(lector.pages, start=1):
         texto = pagina.extract_text() or ""
+        texto = texto.strip()
 
-        fragmentos.extend(
-            dividir_texto(
-                texto=texto,
-                fuente=f"Manual operativo, página {numero_pagina}",
+        if texto:
+            paginas.append(
+                f"[Página {numero_pagina}]\n{texto}"
             )
+
+    if not paginas:
+        raise ValueError(
+            f"No fue posible extraer texto del archivo PDF: {ruta}"
         )
 
-    return fragmentos
+    texto_completo = "\n\n".join(paginas)
+
+    return dividir_texto(
+        texto=texto_completo,
+        fuente="Manual operativo de Chancho en Misa",
+        tamano_maximo=1200,
+        solapamiento=250,
+    )
 
 
 def formatear_precio(valor: Any) -> str:
