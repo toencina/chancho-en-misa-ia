@@ -1,0 +1,7 @@
+﻿codigo,producto,categoria,presentacion,precio_clp,stock_referencial,conservacion,descripcion
+QUE-001,Queso fresco artesanal,Quesos,Unidad de 500 gramos,5500,12,Mantener refrigerado entre 2 y 5 grados Celsius,"Queso artesanal de textura suave y sabor delicado. Recomendado para desayunos, ensaladas y preparaciones frías."
+QUE-002,Queso mantecoso artesanal,Quesos,Unidad de 500 gramos,6500,10,Mantener refrigerado entre 2 y 5 grados Celsius,"Queso de textura cremosa y sabor pronunciado. Apropiado para sándwiches, tablas y preparaciones calientes."
+HUE-001,Huevos de campo,Huevos,Bandeja de 30 unidades,7500,18,"Conservar en un lugar fresco, seco y protegido de cambios bruscos de temperatura",Huevos seleccionados provenientes de producción de campo. Se entregan revisados y ordenados en bandejas.
+HUE-002,Huevos de campo,Huevos,Media bandeja de 15 unidades,4000,12,"Conservar en un lugar fresco, seco y protegido de cambios bruscos de temperatura",Presentación pequeña de huevos de campo para clientes que requieren una menor cantidad.
+MIE-001,Miel multifloral,Miel,Frasco de 500 gramos,6000,15,"Mantener a temperatura ambiente, en un lugar seco y sin exposición directa al sol",Miel natural de origen multifloral. Su color y textura pueden variar según la temporada.
+MIE-002,Miel multifloral,Miel,Frasco de 1 kilogramo,10500,8,"Mantener a temperatura ambiente, en un lugar seco y sin exposición directa al sol",Formato familiar de miel natural multifloral. La cristalización es un proceso natural y no implica deterioro del producto.
